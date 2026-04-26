@@ -13,8 +13,8 @@ export function FeaturedStory() {
         >
           <div className="relative aspect-[3/4] w-full max-w-md mx-auto group overflow-hidden bg-zinc-900 border border-white/10">
             <img 
-              src="/images/obsessive-craftsperson.png" 
-              alt="Obsessive craftsperson" 
+              src="/images/vint-qsbs.png" 
+              alt="Sour Grapes To Sweet Deductions" 
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -38,31 +38,30 @@ export function FeaturedStory() {
         >
           <p className="text-primary font-bold tracking-[0.2em] uppercase text-sm mb-4">Now Screening</p>
           <h2 className="text-white font-bold text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase mb-6">
-            The Third<br />Attempt
+            Sour Grapes To<br />Sweet Deductions
           </h2>
           
           <div className="grid grid-cols-2 gap-y-4 gap-x-8 mb-8 text-sm md:text-base border-y border-white/10 py-6">
             <div>
               <p className="text-white/50 uppercase tracking-widest text-xs font-bold mb-1">Director</p>
-              <p className="text-white font-medium uppercase">Sarah Chen</p>
+              <p className="text-white font-medium uppercase">Atlas Studios</p>
             </div>
             <div>
               <p className="text-white/50 uppercase tracking-widest text-xs font-bold mb-1">Runtime</p>
-              <p className="text-white font-medium uppercase">14 MIN</p>
+              <p className="text-white font-medium uppercase">34 MIN</p>
             </div>
             <div>
               <p className="text-white/50 uppercase tracking-widest text-xs font-bold mb-1">Subject</p>
-              <p className="text-white font-medium uppercase">Hardware</p>
+              <p className="text-white font-medium uppercase">Vint / QSBS Rollover</p>
             </div>
             <div>
               <p className="text-white/50 uppercase tracking-widest text-xs font-bold mb-1">Release</p>
-              <p className="text-white font-medium uppercase">OCT 2024</p>
+              <p className="text-white font-medium uppercase">APR 2026</p>
             </div>
           </div>
 
           <p className="text-white/70 text-lg leading-relaxed mb-8 max-w-lg">
-            Two failed startups. Hundreds of thousands in debt. One last prototype. 
-            An intimate look into the brutal reality of hardware development and the obsession required to make something physical in a digital world.
+            The Story of Vint and QSBS Rollover. An intimate look at how a wine investment platform turned a souring market into a tax strategy worth telling — and what it took to find the sweetness in the deduction.
           </p>
 
           <div className="flex flex-wrap gap-4">
