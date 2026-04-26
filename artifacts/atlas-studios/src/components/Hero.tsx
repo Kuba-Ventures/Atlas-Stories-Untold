@@ -6,10 +6,10 @@ export function Hero() {
       <div className="absolute inset-0 z-0">
         <img 
           src="/images/hero-abstract.png" 
-          alt="Abstract red light cutting across darkness" 
-          className="w-full h-full object-cover opacity-60 mix-blend-luminosity"
+          alt="Atlas holding up the world" 
+          className="w-full h-full object-cover opacity-70"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/40"></div>
       </div>
       
       <div className="relative z-10 max-w-7xl mx-auto w-full">
