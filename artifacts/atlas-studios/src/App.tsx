@@ -14,7 +14,7 @@ const queryClient = new QueryClient();
 
 function Home() {
   return (
-    <main className="min-h-[100dvh] w-full bg-black text-white selection:bg-primary selection:text-black">
+    <main className="min-h-[100dvh] w-full bg-white text-black selection:bg-primary selection:text-white">
       <Navigation />
       <Hero />
       <FeaturedStory />

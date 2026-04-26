@@ -15,13 +15,13 @@ const RELEASES = [
 
 export function ReleasesGrid() {
   return (
-    <section className="w-full bg-black px-4 py-16 md:px-8 md:py-24">
+    <section className="w-full bg-white px-4 py-16 md:px-8 md:py-24">
       <div className="max-w-[1400px] mx-auto">
-        <div className="flex justify-between items-end mb-12 border-b border-white/10 pb-8">
-          <h2 className="text-white font-bold text-4xl md:text-6xl tracking-tighter uppercase">
+        <div className="flex justify-between items-end mb-12 border-b border-black/10 pb-8">
+          <h2 className="text-black font-bold text-4xl md:text-6xl tracking-tighter uppercase">
             The<br />Catalog
           </h2>
-          <button className="text-primary font-bold uppercase tracking-widest text-sm hover:text-white transition-colors duration-300">
+          <button className="text-primary font-bold uppercase tracking-widest text-sm hover:text-black transition-colors duration-300">
             View All
           </button>
         </div>
@@ -36,26 +36,26 @@ export function ReleasesGrid() {
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.6, delay: i * 0.1 }}
             >
-              <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-900 border border-white/10 mb-4">
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-100 border border-black/10 mb-4">
                 <img 
                   src={release.image} 
                   alt={release.title} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100 grayscale group-hover:grayscale-0"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0"
                 />
                 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                  <p className="text-white text-sm font-medium italic">"{release.tagline}"</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                  <p className="text-black text-sm font-medium italic">"{release.tagline}"</p>
                 </div>
               </div>
 
               <div className="flex justify-between items-start mb-2">
-                <h3 className="text-white font-bold text-2xl uppercase tracking-tighter leading-none group-hover:text-primary transition-colors max-w-[80%]">
+                <h3 className="text-black font-bold text-2xl uppercase tracking-tighter leading-none group-hover:text-primary transition-colors max-w-[80%]">
                   {release.title}
                 </h3>
-                <span className="text-white/50 text-xs font-bold tracking-widest">{release.date}</span>
+                <span className="text-black/50 text-xs font-bold tracking-widest">{release.date}</span>
               </div>
               
-              <div className="flex items-center gap-4 text-xs font-bold tracking-widest uppercase text-white/50 mt-auto">
+              <div className="flex items-center gap-4 text-xs font-bold tracking-widest uppercase text-black/50 mt-auto">
                 <span>{release.director}</span>
                 <span className="w-1 h-1 bg-primary rounded-none"></span>
                 <span>{release.runtime}</span>
