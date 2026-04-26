@@ -22,7 +22,7 @@ export function Hero() {
           <h1 className="text-white font-bold text-5xl md:text-8xl lg:text-[10rem] leading-[0.85] tracking-tighter uppercase max-w-5xl">
             Every<br />
             Founder<br />
-            <span className="text-transparent" style={{ WebkitTextStroke: "1px white" }}>Has A Story</span>
+            <span className="text-primary">Has A Story</span>
           </h1>
           <p className="text-white/70 text-lg md:text-2xl mt-8 max-w-xl font-medium tracking-tight">
             Cinematic, documentary-style content about the people who build things. 
