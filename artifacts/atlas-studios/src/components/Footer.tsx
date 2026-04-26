@@ -17,7 +17,6 @@ export function Footer() {
             <h4 className="text-white/40 mb-2">Studio</h4>
             <a href="#" className="text-white hover:text-primary transition-colors">Films</a>
             <a href="#" className="text-white hover:text-primary transition-colors">Directors</a>
-            <a href="#" className="text-white hover:text-primary transition-colors">Screenings</a>
           </div>
           <div className="flex flex-col gap-4">
             <h4 className="text-white/40 mb-2">Info</h4>

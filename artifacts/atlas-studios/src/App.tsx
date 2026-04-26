@@ -10,7 +10,6 @@ import { Marquee } from "@/components/Marquee";
 import { FeaturedStory } from "@/components/FeaturedStory";
 import { ReleasesGrid } from "@/components/ReleasesGrid";
 import { Manifesto } from "@/components/Manifesto";
-import { Screenings } from "@/components/Screenings";
 import { Footer } from "@/components/Footer";
 
 const queryClient = new QueryClient();
@@ -24,7 +23,6 @@ function Home() {
       <FeaturedStory />
       <ReleasesGrid />
       <Manifesto />
-      <Screenings />
       <Footer />
     </main>
   );

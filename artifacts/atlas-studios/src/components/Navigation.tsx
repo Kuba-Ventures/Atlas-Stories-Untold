@@ -13,7 +13,6 @@ export function Navigation() {
       <nav className="pointer-events-auto hidden md:flex gap-8 text-sm font-bold tracking-widest uppercase text-white">
         <a href="#films" className="hover:text-primary transition-colors duration-300">Films</a>
         <a href="#manifesto" className="hover:text-primary transition-colors duration-300">About</a>
-        <a href="#screenings" className="hover:text-primary transition-colors duration-300">Screenings</a>
       </nav>
 
       <button className="pointer-events-auto md:hidden text-white uppercase text-xs font-bold tracking-widest">
