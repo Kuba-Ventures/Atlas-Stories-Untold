@@ -36,7 +36,7 @@ export function FeaturedStory() {
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
         >
-          <p className="text-primary font-bold tracking-[0.2em] uppercase text-sm mb-4">Now Screening</p>
+          <p className="text-black font-bold tracking-[0.2em] uppercase text-sm mb-4">Now Screening</p>
           <h2 className="text-black font-bold text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase mb-6">
             Sour Grapes To<br />Sweet Deductions
           </h2>

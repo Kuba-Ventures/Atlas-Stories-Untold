@@ -5,7 +5,7 @@ export function Footer() {
         <div>
           <h2 className="text-black text-4xl md:text-6xl font-bold tracking-tighter uppercase leading-none mb-2">
             Atlas<br />
-            <span className="text-primary">Studios</span>
+            <span>Studios</span>
           </h2>
           <p className="text-black/50 text-sm tracking-widest uppercase mt-4 max-w-xs">
             Every founder has a story worth telling.

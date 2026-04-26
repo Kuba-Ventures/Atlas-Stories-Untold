@@ -20,11 +20,11 @@ export function Hero() {
           transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-2xl"
         >
-          <p className="text-primary font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-4">A Film Studio For Builders</p>
+          <p className="text-black font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-4">A Film Studio For Builders</p>
           <h1 className="text-black font-bold text-5xl md:text-7xl lg:text-8xl leading-[0.9] tracking-tighter uppercase">
             Every<br />
             Founder<br />
-            <span className="text-primary">Has A Story</span>
+            <span>Has A Story</span>
           </h1>
           <p className="text-black/70 text-base md:text-lg mt-6 max-w-md font-medium tracking-tight">
             Cinematic, documentary-style content about the people who build things. 

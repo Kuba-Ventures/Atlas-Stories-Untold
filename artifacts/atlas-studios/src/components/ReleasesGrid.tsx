@@ -21,7 +21,7 @@ export function ReleasesGrid() {
           <h2 className="text-black font-bold text-4xl md:text-6xl tracking-tighter uppercase">
             The<br />Catalog
           </h2>
-          <button className="text-primary font-bold uppercase tracking-widest text-sm hover:text-black transition-colors duration-300">
+          <button className="text-black font-bold uppercase tracking-widest text-sm hover:opacity-60 transition-opacity duration-300">
             View All
           </button>
         </div>
