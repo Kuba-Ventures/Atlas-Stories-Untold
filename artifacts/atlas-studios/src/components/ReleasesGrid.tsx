@@ -3,53 +3,13 @@ import { motion } from "framer-motion";
 const RELEASES = [
   {
     id: 1,
-    title: "What We Built In The Winter",
-    image: "/images/solo-garage.png",
-    director: "Marcus Lin",
-    date: "SEP 2024",
-    runtime: "22 MIN",
-    subject: "Solo Founder",
-    tagline: "Minus ten degrees. Zero funding. One server."
-  },
-  {
-    id: 2,
-    title: "Everything We Couldn't Say",
-    image: "/images/couple-team.png",
-    director: "Elena Rostova",
-    date: "AUG 2024",
-    runtime: "18 MIN",
-    subject: "Co-founders",
-    tagline: "Marriage, millions, and the margins of error."
-  },
-  {
-    id: 3,
-    title: "A Quiet Kind Of Ambition",
-    image: "/images/immigrant-entrepreneur.png",
-    director: "David Kim",
-    date: "JUL 2024",
-    runtime: "31 MIN",
-    subject: "Immigrant",
-    tagline: "Building an empire without making a sound."
-  },
-  {
-    id: 4,
-    title: "Four Years Of No",
-    image: "/images/failed-publicly.png",
-    director: "Anita Patel",
-    date: "JUN 2024",
-    runtime: "12 MIN",
-    subject: "Rebound",
-    tagline: "The anatomy of a very public failure."
-  },
-  {
-    id: 5,
-    title: "The Second Act",
-    image: "/images/second-act.png",
-    director: "James Thorne",
-    date: "MAY 2024",
-    runtime: "26 MIN",
-    subject: "Veteran",
-    tagline: "You can't sell the company twice."
+    title: "Sour Grapes To Sweet Deductions",
+    image: "/images/vint-qsbs.png",
+    director: "Atlas Studios",
+    date: "APR 2026",
+    runtime: "34 MIN",
+    subject: "Vint / QSBS Rollover",
+    tagline: "The Story of Vint and QSBS Rollover."
   }
 ];
 
