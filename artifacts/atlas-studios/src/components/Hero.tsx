@@ -7,9 +7,10 @@ export function Hero() {
         <img 
           src="/images/hero-abstract.png" 
           alt="Atlas holding up the world" 
-          className="w-full h-full object-cover opacity-70"
+          className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/40"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/30"></div>
       </div>
       
       <div className="relative z-10 max-w-7xl mx-auto w-full">
