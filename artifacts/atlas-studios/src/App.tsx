@@ -6,10 +6,8 @@ import NotFound from "@/pages/not-found";
 
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/Hero";
-import { Marquee } from "@/components/Marquee";
 import { FeaturedStory } from "@/components/FeaturedStory";
 import { ReleasesGrid } from "@/components/ReleasesGrid";
-import { Manifesto } from "@/components/Manifesto";
 import { Footer } from "@/components/Footer";
 
 const queryClient = new QueryClient();
@@ -19,10 +17,8 @@ function Home() {
     <main className="min-h-[100dvh] w-full bg-black text-white selection:bg-primary selection:text-black">
       <Navigation />
       <Hero />
-      <Marquee />
       <FeaturedStory />
       <ReleasesGrid />
-      <Manifesto />
       <Footer />
     </main>
   );
