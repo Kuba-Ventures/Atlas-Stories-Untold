@@ -7,10 +7,10 @@ export function Hero() {
         <img 
           src="/images/hero-abstract.png" 
           alt="Atlas holding up the world" 
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-right"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/30"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 md:via-black/50 to-transparent"></div>
       </div>
       
       <div className="relative z-10 max-w-7xl mx-auto w-full">
@@ -18,14 +18,15 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-2xl"
         >
           <p className="text-primary font-bold tracking-[0.2em] uppercase text-xs md:text-sm mb-4">A Film Studio For Builders</p>
-          <h1 className="text-white font-bold text-5xl md:text-8xl lg:text-[10rem] leading-[0.85] tracking-tighter uppercase max-w-5xl">
+          <h1 className="text-white font-bold text-5xl md:text-7xl lg:text-8xl leading-[0.9] tracking-tighter uppercase">
             Every<br />
             Founder<br />
             <span className="text-primary">Has A Story</span>
           </h1>
-          <p className="text-white/70 text-lg md:text-2xl mt-8 max-w-xl font-medium tracking-tight">
+          <p className="text-white/70 text-base md:text-lg mt-6 max-w-md font-medium tracking-tight">
             Cinematic, documentary-style content about the people who build things. 
             The obsessive, the unlikely, the ones who don't quit.
           </p>
