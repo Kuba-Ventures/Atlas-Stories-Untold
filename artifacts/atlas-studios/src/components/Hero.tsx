@@ -27,8 +27,7 @@ export function Hero() {
             <span>Has A Story</span>
           </h1>
           <p className="text-black/70 text-base md:text-lg mt-6 max-w-md font-medium tracking-tight">
-            Cinematic, documentary-style content about the people who build things. 
-            The obsessive, the unlikely, the ones who don't quit.
+            Documentary-style content about the people who build things.
           </p>
         </motion.div>
       </div>
