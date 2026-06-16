@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "PnkqylPDOaRFVHGpLTN-F"
@@ -54,3 +53,9 @@ id = "vwzQ3FuMJKuM9NiyI4rB4"
 uri = "file://attached_assets/generated_images/generated_image.png"
 type = "image"
 title = "generated_image"
+
+[[outputs]]
+id = "lNVh_U8otmow6_YmcIZqZ"
+uri = "file://attached_assets/atlas-studios-logo.png"
+type = "image"
+title = "Atlas Studios Logo (transparent PNG)"
