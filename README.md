@@ -12,8 +12,12 @@ researches them, writes a short script, and generates a preview film of about 24
    - Script with Claude through AI Gateway: title, logline, three scene prompts and captions, closing line.
    - Video: three Runway `gen4.5` text-to-video tasks, 1280x720, 8 seconds each.
    - Finished clips are copied to the public `films` bucket in Supabase Storage (Runway links expire).
-4. **Account** (`/account`): live progress, then a player that plays the scenes back to back with captions.
-5. **Admin** (`/admin`, emails in `ADMIN_EMAILS`): every request with research, script, uploads, and buttons to film or redo.
+4. **Versions and feedback**: the AI preview becomes version 1. In `/account` the founder reviews the latest version, pins
+   notes to moments in the video, leaves an overall comment, or approves it as final. Sending feedback sets the next
+   version's due date (the project's turnaround in business days, 3 by default).
+5. **Admin** (`/admin`, emails in `ADMIN_EMAILS`): projects waiting on the studio come first, sorted by due date. For each
+   one: every version with its feedback, a form to upload and publish the next version with a note, and controls for the
+   due date and turnaround.
 
 ## Limits on free films
 

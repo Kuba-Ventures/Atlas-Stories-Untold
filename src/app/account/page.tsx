@@ -16,9 +16,19 @@ export default async function AccountPage() {
 
   const { data } = await supabase
     .from("video_requests")
-    .select("id, company_name, purpose, status, script, clips, created_at")
+    .select("id, company_name, purpose, status, script, next_due_at, turnaround_days, created_at")
     .order("created_at", { ascending: false });
-  const requests = (data ?? []) as Pick<VideoRequest, "id" | "company_name" | "purpose" | "status" | "script" | "clips" | "created_at">[];
+  const requests = (data ?? []) as Pick<
+    VideoRequest,
+    "id" | "company_name" | "purpose" | "status" | "script" | "next_due_at" | "turnaround_days" | "created_at"
+  >[];
+  const ids = requests.map((r) => r.id);
+  const [{ data: versions }, { data: feedback }] = ids.length
+    ? await Promise.all([
+        supabase.from("video_versions").select("*").in("request_id", ids).order("version_number"),
+        supabase.from("version_feedback").select("*").in("request_id", ids).order("created_at"),
+      ])
+    : [{ data: [] }, { data: [] }];
   const name = (user.user_metadata?.full_name as string | undefined)?.split(" ")[0];
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
@@ -60,7 +70,10 @@ export default async function AccountPage() {
               initial={{
                 status: r.status,
                 script: r.script,
-                clips: (r.clips ?? []).filter((c) => c.status === "succeeded").map((c) => ({ scene: c.scene, url: c.url })),
+                next_due_at: r.next_due_at,
+                turnaround_days: r.turnaround_days,
+                versions: (versions ?? []).filter((v) => v.request_id === r.id),
+                feedback: (feedback ?? []).filter((f) => f.request_id === r.id),
               }}
             />
           ))

@@ -34,11 +34,46 @@ export type VideoRequest = {
   audience: string | null;
   upload_url: string | null;
   is_free: boolean;
-  status: "queued" | "researching" | "scripting" | "awaiting_review" | "generating" | "ready" | "failed";
+  status: RequestStatus;
   research: { summary: string; sources?: string[] } | null;
   script: Script | null;
   clips: Clip[];
   error: string | null;
+  next_due_at: string | null;
+  turnaround_days: number;
+};
+
+export type RequestStatus =
+  | "queued"
+  | "researching"
+  | "scripting"
+  | "awaiting_review"
+  | "generating"
+  | "ready"
+  | "in_production"
+  | "approved"
+  | "failed";
+
+export type Version = {
+  id: string;
+  request_id: string;
+  version_number: number;
+  source: "ai" | "studio";
+  clips: { scene: number; url?: string }[];
+  video_url: string | null;
+  studio_note: string | null;
+  created_at: string;
+};
+
+export type Feedback = {
+  id: string;
+  version_id: string;
+  request_id: string;
+  user_id: string;
+  kind: "note" | "comment" | "approval";
+  at_seconds: number | null;
+  body: string | null;
+  created_at: string;
 };
 
 export const PURPOSE_LABELS: Record<Purpose, string> = {
@@ -60,7 +95,10 @@ export async function dbCreate(userId: string, payload: Record<string, string | 
   return data as VideoRequest;
 }
 
-export async function dbUpdate(id: string, patch: Partial<Pick<VideoRequest, "status" | "research" | "script" | "clips" | "error">>) {
+export async function dbUpdate(
+  id: string,
+  patch: Partial<Pick<VideoRequest, "status" | "research" | "script" | "clips" | "error" | "next_due_at" | "turnaround_days">>,
+) {
   const { data, error } = await createServiceClient()
     .from("video_requests")
     .update({ ...patch, updated_at: new Date().toISOString() })
@@ -85,6 +123,60 @@ export async function dbList() {
     .limit(200);
   if (error) throw new Error(error.message);
   return (data ?? []) as VideoRequest[];
+}
+
+export async function dbVersions(requestIds: string[]) {
+  if (requestIds.length === 0) return [] as Version[];
+  const { data, error } = await createServiceClient()
+    .from("video_versions")
+    .select("*")
+    .in("request_id", requestIds)
+    .order("version_number", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Version[];
+}
+
+export async function dbFeedback(requestIds: string[]) {
+  if (requestIds.length === 0) return [] as Feedback[];
+  const { data, error } = await createServiceClient()
+    .from("version_feedback")
+    .select("*")
+    .in("request_id", requestIds)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Feedback[];
+}
+
+export async function dbAddVersion(v: Pick<Version, "request_id" | "source" | "clips" | "video_url" | "studio_note">) {
+  const db = createServiceClient();
+  const { data: last } = await db
+    .from("video_versions")
+    .select("version_number")
+    .eq("request_id", v.request_id)
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data, error } = await db
+    .from("video_versions")
+    .insert({ ...v, version_number: (last?.version_number ?? 0) + 1 })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data as Version;
+}
+
+/** Adds business days (Mon to Fri) to a date, landing at 5pm Pacific. */
+export function addBusinessDays(from: Date, days: number) {
+  const d = new Date(from);
+  let added = 0;
+  while (added < days) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const day = d.getUTCDay();
+    if (day !== 0 && day !== 6) added++;
+  }
+  d.setUTCHours(1, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d;
 }
 
 // ---------- step 1: research ----------
@@ -236,6 +328,18 @@ export async function refreshClips(r: VideoRequest): Promise<VideoRequest> {
   const done = clips.every((c) => c.status !== "running" && c.status !== "pending");
   const anyOk = clips.some((c) => c.status === "succeeded");
   const status = done ? (anyOk ? "ready" : "failed") : "generating";
+  if (done && anyOk) {
+    const existing = await dbVersions([r.id]);
+    if (!existing.some((v) => v.source === "ai")) {
+      await dbAddVersion({
+        request_id: r.id,
+        source: "ai",
+        clips: clips.filter((c) => c.status === "succeeded").map((c) => ({ scene: c.scene, url: c.url })),
+        video_url: null,
+        studio_note: null,
+      }).catch(() => {});
+    }
+  }
   return dbUpdate(r.id, { clips, status, error: done && !anyOk ? "Every scene failed to generate" : null });
 }
 

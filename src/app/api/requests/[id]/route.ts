@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUser, isAdmin } from "@/lib/supabase/server";
-import { dbGet, refreshClips } from "@/lib/pipeline";
+import { dbFeedback, dbGet, dbVersions, refreshClips } from "@/lib/pipeline";
 
 export const maxDuration = 120;
 
@@ -13,11 +13,13 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/requests/[id]">
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   r = await refreshClips(r);
+  const [versions, feedback] = await Promise.all([dbVersions([id]), dbFeedback([id])]);
   return NextResponse.json({
-    id: r.id,
     status: r.status,
     script: r.script,
-    clips: r.clips.filter((c) => c.status === "succeeded").map((c) => ({ scene: c.scene, url: c.url })),
-    updated_at: r.updated_at,
+    next_due_at: r.next_due_at,
+    turnaround_days: r.turnaround_days,
+    versions,
+    feedback: feedback.filter((f) => f.user_id === r.user_id),
   });
 }
