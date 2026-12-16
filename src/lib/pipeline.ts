@@ -256,7 +256,7 @@ named people or copy brands or logos. Captions are short, plain, and specific to
 // ---------- step 3: video ----------
 
 function runway() {
-  const key = process.env.RUNWAYML_API_SECRET;
+  const key = process.env.RUNWAYML_API_SECRET ?? process.env.runwayml_api_secret;
   return key ? new RunwayML({ apiKey: key }) : null;
 }
 

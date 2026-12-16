@@ -27,7 +27,8 @@ export async function createClient() {
 
 /** Server-only client with full database access. Never import this into client code. */
 export function createServiceClient() {
-  const key = process.env.SUPABASE_SECRET_KEY;
+  // Accepts the name in either case, since Vercel variable names are case-sensitive.
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.supabase_secret_key;
   if (!key) throw new Error("SUPABASE_SECRET_KEY is not set");
   return createPlainClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
