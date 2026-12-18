@@ -84,6 +84,7 @@ export const PURPOSE_LABELS: Record<Purpose, string> = {
 
 const RESEARCH_MODEL = process.env.RESEARCH_MODEL ?? "perplexity/sonar";
 const SCRIPT_MODEL = process.env.SCRIPT_MODEL ?? "anthropic/claude-opus-4.6";
+const FALLBACK_SCRIPT_MODEL = process.env.FALLBACK_SCRIPT_MODEL ?? "perplexity/sonar";
 const SCENE_SECONDS = 8;
 const SCENE_COUNT = 3;
 
@@ -233,10 +234,7 @@ async function writeScript(r: VideoRequest, brief: string): Promise<Script> {
     testimonials:
       "Show the people the company serves and how their lives change. Warm and human. Captions read like short customer reflections, without naming real people.",
   };
-  const { output } = await generateText({
-    model: SCRIPT_MODEL,
-    output: Output.object({ schema: scriptSchema }),
-    prompt: `You are the creative director at Atlas Studios, a studio that makes short films for founders. Write a ${SCENE_COUNT * SCENE_SECONDS}-second
+  const prompt = `You are the creative director at Atlas Studios, a studio that makes short films for founders. Write a ${SCENE_COUNT * SCENE_SECONDS}-second
 preview film made of ${SCENE_COUNT} AI-generated shots of ${SCENE_SECONDS} seconds each.
 
 Purpose: ${PURPOSE_LABELS[r.purpose]}. ${purposeGuide[r.purpose]}
@@ -248,9 +246,18 @@ Research brief:
 ${brief}
 
 Rules: keep visuals consistent across shots (same world, palette, time of day). Cinematic, grounded, believable. Never depict real
-named people or copy brands or logos. Captions are short, plain, and specific to this company.`,
-  });
-  return output as Script;
+named people or copy brands or logos. Captions are short, plain, and specific to this company.`;
+  // Claude writes the best scripts; if the gateway can't serve it (for example no credit), fall back to the research model.
+  for (const model of [SCRIPT_MODEL, FALLBACK_SCRIPT_MODEL]) {
+    try {
+      const { output } = await generateText({ model, output: Output.object({ schema: scriptSchema }), prompt });
+      return output as Script;
+    } catch (e) {
+      if (model === FALLBACK_SCRIPT_MODEL) throw e;
+      console.warn(`Script model ${model} failed, falling back:`, (e as Error).message);
+    }
+  }
+  throw new Error("No script model available");
 }
 
 // ---------- step 3: video ----------
