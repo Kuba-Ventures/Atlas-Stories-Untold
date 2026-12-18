@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getUser, isAdmin } from "@/lib/supabase/server";
-import { dbFeedback, dbGet, dbVersions, refreshClips } from "@/lib/pipeline";
+import { dbFeedback, dbGet, dbUpdate, dbVersions, isStuck, refreshClips, runPipeline } from "@/lib/pipeline";
 
 export const maxDuration = 120;
 
@@ -11,6 +11,12 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/requests/[id]">
   let r = await dbGet(id);
   if (!r || (r.user_id !== user.id && !isAdmin(user.email))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (isStuck(r)) {
+    // The background job died (for example a timeout); restart it from the top.
+    r = await dbUpdate(r.id, { status: "queued", error: null });
+    const restartId = r.id;
+    after(() => runPipeline(restartId, { skipReview: true }));
   }
   r = await refreshClips(r);
   const [versions, feedback] = await Promise.all([dbVersions([id]), dbFeedback([id])]);

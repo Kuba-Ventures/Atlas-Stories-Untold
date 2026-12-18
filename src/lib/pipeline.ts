@@ -13,6 +13,8 @@ export type Clip = {
   status: "pending" | "running" | "succeeded" | "failed";
   url?: string;
   error?: string;
+  retries?: number;
+  startedAt?: string;
 };
 
 export type Scene = { prompt: string; caption: string };
@@ -277,34 +279,91 @@ function runway() {
   return key ? new RunwayML({ apiKey: key }) : null;
 }
 
+type RunwayErrorKind = "credits" | "auth" | "rate" | "moderation" | "other";
+
+/** Sorts a Runway error into what we can do about it. */
+export function classifyRunwayError(message: string): RunwayErrorKind {
+  const m = message.toLowerCase();
+  if (m.includes("credit") || m.includes("insufficient") || m.includes("billing")) return "credits";
+  if (m.includes("401") || m.includes("403") || m.includes("unauthorized") || m.includes("api key") || m.includes("forbidden")) return "auth";
+  if (m.includes("429") || m.includes("rate") || m.includes("too many") || m.includes("concurren") || m.includes("throttl")) return "rate";
+  if (m.includes("moderation") || m.includes("safety") || m.includes("content policy") || m.includes("not allowed")) return "moderation";
+  return "other";
+}
+
+const HOLD_MESSAGES: Record<"credits" | "auth", string> = {
+  credits:
+    "Filming is on hold: the Runway API account is out of credits. Add API credits at dev.runwayml.com (separate from the Runway subscription), then click Film the preview.",
+  auth: "Filming is on hold: Runway rejected the API key. Check RUNWAYML_API_SECRET in Vercel, redeploy, then click Film the preview.",
+};
+
+const SAFE_SUFFIX = " Tasteful, cinematic, suitable for all audiences. No text, logos or recognizable real people.";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Starts one Runway task, retrying briefly when busy and once with a gentler prompt if it's flagged. */
+async function createSceneTask(client: RunwayML, prompt: string) {
+  let text = prompt.slice(0, 1000);
+  let softened = false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const task = await client.textToVideo.create({ model: "gen4.5", promptText: text, ratio: "1280:720", duration: SCENE_SECONDS });
+      return { taskId: task.id };
+    } catch (e) {
+      const message = (e as Error).message;
+      const kind = classifyRunwayError(message);
+      if (kind === "rate" && attempt < 3) {
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+      if (kind === "moderation" && !softened) {
+        softened = true;
+        text = (text.slice(0, 1000 - SAFE_SUFFIX.length) + SAFE_SUFFIX).slice(0, 1000);
+        continue;
+      }
+      return { error: message, kind };
+    }
+  }
+  return { error: "Runway stayed busy; try again shortly.", kind: "rate" as RunwayErrorKind };
+}
+
+/** Puts a request on hold for the studio without showing the founder a failure. */
+async function hold(id: string, error: string, patch: Partial<Pick<VideoRequest, "clips">> = {}) {
+  console.warn(`Request ${id} on hold: ${error}`);
+  await dbUpdate(id, { ...patch, status: "awaiting_review", error });
+}
+
 export async function startClips(id: string) {
   const r = await dbGet(id);
-  if (!r?.script) throw new Error("No script to film");
+  if (!r?.script) {
+    await hold(id, "There's no script to film yet. Click Redo research and script.");
+    return;
+  }
   const client = runway();
   if (!client) {
-    await dbUpdate(id, { status: "awaiting_review", error: "Video generation isn't connected yet (missing Runway API key)." });
+    await hold(id, "Video generation isn't connected yet (missing Runway API key).");
     return;
   }
   const clips: Clip[] = [];
   for (const [i, scene] of r.script.scenes.entries()) {
-    try {
-      const task = await client.textToVideo.create({
-        model: "gen4.5",
-        promptText: scene.prompt.slice(0, 1000),
-        ratio: "1280:720",
-        duration: SCENE_SECONDS,
-      });
-      clips.push({ scene: i, taskId: task.id, status: "running" });
-    } catch (e) {
-      clips.push({ scene: i, status: "failed", error: (e as Error).message });
+    const res = await createSceneTask(client, scene.prompt);
+    if ("taskId" in res && res.taskId) {
+      clips.push({ scene: i, taskId: res.taskId, status: "running", retries: 0, startedAt: new Date().toISOString() });
+      continue;
     }
+    const kind = res.kind ?? "other";
+    if (kind === "credits" || kind === "auth") {
+      // No point trying the other scenes; hold the whole request until the account is fixed.
+      await hold(id, HOLD_MESSAGES[kind], { clips: [] });
+      return;
+    }
+    clips.push({ scene: i, status: "failed", error: res.error });
   }
-  const allFailed = clips.every((c) => c.status === "failed");
-  await dbUpdate(id, {
-    status: allFailed ? "failed" : "generating",
-    clips,
-    error: allFailed ? clips[0]?.error ?? "Video generation failed" : null,
-  });
+  if (clips.every((c) => c.status === "failed")) {
+    await hold(id, `Every scene failed to start in Runway: ${clips[0]?.error ?? "unknown error"}`, { clips });
+    return;
+  }
+  await dbUpdate(id, { status: "generating", clips, error: null });
 }
 
 /** Checks Runway for finished clips, copies them to permanent storage and marks the film ready. */
@@ -332,7 +391,20 @@ export async function refreshClips(r: VideoRequest): Promise<VideoRequest> {
         clips.push({ ...c, status: "succeeded", url: storage.getPublicUrl(path).data.publicUrl });
         changed = true;
       } else if (task.status === "FAILED" || task.status === "CANCELLED") {
-        clips.push({ ...c, status: "failed", error: "failure" in task ? String(task.failure) : "Generation failed" });
+        const reason = "failure" in task ? String(task.failure) : "Generation failed";
+        const prompt = r.script?.scenes[c.scene]?.prompt;
+        if ((c.retries ?? 0) < 1 && prompt && classifyRunwayError(reason) !== "credits") {
+          const retry = await createSceneTask(client, classifyRunwayError(reason) === "moderation" ? prompt + SAFE_SUFFIX : prompt);
+          if ("taskId" in retry && retry.taskId) {
+            clips.push({ ...c, taskId: retry.taskId, retries: (c.retries ?? 0) + 1, startedAt: new Date().toISOString(), error: reason });
+            changed = true;
+            continue;
+          }
+        }
+        clips.push({ ...c, status: "failed", error: reason });
+        changed = true;
+      } else if (c.startedAt && Date.now() - new Date(c.startedAt).getTime() > 45 * 60 * 1000) {
+        clips.push({ ...c, status: "failed", error: "Runway took longer than 45 minutes" });
         changed = true;
       } else {
         clips.push(c);
@@ -344,7 +416,11 @@ export async function refreshClips(r: VideoRequest): Promise<VideoRequest> {
   if (!changed) return r;
   const done = clips.every((c) => c.status !== "running" && c.status !== "pending");
   const anyOk = clips.some((c) => c.status === "succeeded");
-  const status = done ? (anyOk ? "ready" : "failed") : "generating";
+  if (done && !anyOk) {
+    await hold(r.id, `Every scene failed in Runway: ${clips[0]?.error ?? "unknown error"}`, { clips });
+    return (await dbGet(r.id)) ?? r;
+  }
+  const status = done ? "ready" : "generating";
   if (done && anyOk) {
     const existing = await dbVersions([r.id]);
     if (!existing.some((v) => v.source === "ai")) {
@@ -357,7 +433,7 @@ export async function refreshClips(r: VideoRequest): Promise<VideoRequest> {
       }).catch(() => {});
     }
   }
-  return dbUpdate(r.id, { clips, status, error: done && !anyOk ? "Every scene failed to generate" : null });
+  return dbUpdate(r.id, { clips, status, error: null });
 }
 
 // ---------- orchestration ----------
@@ -368,16 +444,42 @@ export async function runPipeline(id: string, opts: { skipReview?: boolean } = {
     let r = await dbGet(id);
     if (!r) return;
     await dbUpdate(id, { status: "researching", error: null });
-    const brief = await research(r);
+
+    let brief: { summary: string; sources?: string[] };
+    try {
+      brief = await research(r);
+      if (!brief.summary?.trim()) throw new Error("Empty research result");
+    } catch (e) {
+      // Research is helpful, not essential: carry on with what the founder told us.
+      console.warn(`Research failed for ${id}:`, (e as Error).message);
+      brief = {
+        summary: `Web research wasn't available. Work only from the founder's own description: ${r.company_name}. ${r.building ?? ""} ${r.story ?? ""}`.trim(),
+        sources: [],
+      };
+    }
     r = await dbUpdate(id, { research: brief, status: "scripting" });
-    const script = await writeScript(r, brief.summary);
+
+    let script: Script;
+    try {
+      script = await writeScript(r, brief.summary);
+      if (!script?.scenes?.length) throw new Error("The script came back without scenes");
+    } catch (e) {
+      await hold(id, `Script writing failed: ${(e as Error).message}. Click Redo research and script to try again.`);
+      return;
+    }
     await dbUpdate(id, { script });
+
     if (process.env.VIDEO_MODE === "review" && !opts.skipReview) {
-      await dbUpdate(id, { status: "awaiting_review" });
+      await dbUpdate(id, { status: "awaiting_review", error: null });
       return;
     }
     await startClips(id);
   } catch (e) {
-    await dbUpdate(id, { status: "failed", error: (e as Error).message }).catch(() => {});
+    await hold(id, `Something unexpected went wrong: ${(e as Error).message}`).catch(() => {});
   }
+}
+
+/** True when a request has sat in an early step long enough that its background job must have died. */
+export function isStuck(r: Pick<VideoRequest, "status" | "updated_at">) {
+  return ["queued", "researching", "scripting"].includes(r.status) && Date.now() - new Date(r.updated_at).getTime() > 10 * 60 * 1000;
 }

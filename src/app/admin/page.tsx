@@ -14,7 +14,7 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   queued: "Queued",
   researching: "Researching",
   scripting: "Writing script",
-  awaiting_review: "Script waiting for you",
+  awaiting_review: "Needs you",
   generating: "Filming preview",
   ready: "Waiting on founder",
   in_production: "Your turn: new version",
@@ -145,7 +145,12 @@ export default async function AdminPage() {
             <Field label="LinkedIn" value={r.linkedin} link />
             <Field label="Other links" value={r.other_links} />
             <Field label="Upload (link works for 24 hours)" value={uploadLinks.get(r.id)} link />
-            {r.error && <Field label="Error" value={r.error} />}
+            {r.error && (
+              <div className="border border-primary p-3">
+                <p className="eyebrow text-primary">What's needed</p>
+                <p className="mt-1 leading-relaxed">{r.error}</p>
+              </div>
+            )}
             {r.research && <Field label="Research" value={r.research.summary} />}
             {r.script && (
               <div>
