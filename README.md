@@ -34,6 +34,7 @@ researches them, writes a short script, and generates a preview film of about 24
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 | `SUPABASE_SECRET_KEY` | Supabase secret key (server only) |
 | `RUNWAYML_API_SECRET` | Runway API key from dev.runwayml.com |
+| `ANTHROPIC_API_KEY` | Lawrence Labs Claude API key from platform.claude.com. Scripts use Claude Opus 5.5 with it; without it they go through AI Gateway, then fall back to Sonar |
 | `ADMIN_EMAILS` | Comma-separated emails that can open `/admin` |
 | `VIDEO_MODE` | `auto` (default) or `review` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. Shows a "Talk to the studio" button in accounts |

@@ -1,5 +1,6 @@
 import "server-only";
-import { generateText, Output } from "ai";
+import { generateText, Output, type LanguageModel } from "ai";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import RunwayML from "@runwayml/sdk";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -84,6 +85,7 @@ export const PURPOSE_LABELS: Record<Purpose, string> = {
 
 const RESEARCH_MODEL = process.env.RESEARCH_MODEL ?? "perplexity/sonar";
 const SCRIPT_MODEL = process.env.SCRIPT_MODEL ?? "anthropic/claude-opus-4.6";
+const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
 const FALLBACK_SCRIPT_MODEL = process.env.FALLBACK_SCRIPT_MODEL ?? "perplexity/sonar";
 const SCENE_SECONDS = 8;
 const SCENE_COUNT = 3;
@@ -247,17 +249,25 @@ ${brief}
 
 Rules: keep visuals consistent across shots (same world, palette, time of day). Cinematic, grounded, believable. Never depict real
 named people or copy brands or logos. Captions are short, plain, and specific to this company.`;
-  // Claude writes the best scripts; if the gateway can't serve it (for example no credit), fall back to the research model.
-  for (const model of [SCRIPT_MODEL, FALLBACK_SCRIPT_MODEL]) {
+  // Order: Claude on the Lawrence Labs API key, Claude through Vercel AI Gateway, then the research model.
+  const models: { name: string; model: LanguageModel }[] = [];
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (apiKey) {
+    const anthropic = createAnthropic({ apiKey });
+    models.push({ name: `anthropic:${CLAUDE_MODEL}`, model: anthropic(CLAUDE_MODEL) });
+  }
+  models.push({ name: SCRIPT_MODEL, model: SCRIPT_MODEL }, { name: FALLBACK_SCRIPT_MODEL, model: FALLBACK_SCRIPT_MODEL });
+  let lastError: unknown;
+  for (const m of models) {
     try {
-      const { output } = await generateText({ model, output: Output.object({ schema: scriptSchema }), prompt });
+      const { output } = await generateText({ model: m.model, output: Output.object({ schema: scriptSchema }), prompt });
       return output as Script;
     } catch (e) {
-      if (model === FALLBACK_SCRIPT_MODEL) throw e;
-      console.warn(`Script model ${model} failed, falling back:`, (e as Error).message);
+      lastError = e;
+      console.warn(`Script model ${m.name} failed, trying the next one:`, (e as Error).message);
     }
   }
-  throw new Error("No script model available");
+  throw lastError instanceof Error ? lastError : new Error("No script model available");
 }
 
 // ---------- step 3: video ----------
